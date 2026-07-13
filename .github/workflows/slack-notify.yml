@@ -1,0 +1,27 @@
+name: Slack Notification on Push
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: slackapi/slack-github-action@0d95c9a7becc1e6e297d76df9bc735c44f4cbcbc # v3.0.5
+        continue-on-error: true
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: "[${{ github.repository }}] New commit by ${{ github.actor }}"
+            blocks:
+              - type: section
+                text:
+                  type: mrkdwn
+                  text: "*<${{ github.server_url }}/${{ github.repository }}|${{ github.repository }}>* — new commit on `${{ github.ref_name }}` by *${{ github.actor }}*"
+              - type: section
+                text:
+                  type: mrkdwn
+                  text: "<${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${{ github.event.head_commit.message.split('\n')[0] }}>"
